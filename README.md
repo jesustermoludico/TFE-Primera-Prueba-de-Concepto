@@ -34,6 +34,8 @@ La solución no pretende sustituir el criterio profesional del docente, sino act
 
 Esta versión constituye una **primera prueba de concepto funcional** desarrollada en el marco del TFE.
 
+**Proyecto desarrollado y evaluado en el Workshop de revisión del Anexo A**
+
 El proyecto se centra principalmente en el plano estratégico de la acción docente, es decir, en la planificación previa a la intervención en el aula. Por tanto, esta versión no debe entenderse como un producto comercial cerrado, sino como una base inicial que puede evolucionar hacia una herramienta más amplia de apoyo integral a la acción docente.
 
 Entre sus objetivos principales se encuentran:
