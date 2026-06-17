@@ -1,0 +1,659 @@
+-- Recomendado: juego de caracteres
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- =========================
+-- 1. CENTRO_EDUCATIVO
+-- =========================
+DROP TABLE IF EXISTS CENTRO_EDUCATIVO;
+CREATE TABLE CENTRO_EDUCATIVO (
+  id_centro INT PRIMARY KEY AUTO_INCREMENT,
+  ce_nombre VARCHAR(300) NOT NULL,
+  ce_codigo_centro VARCHAR(50) UNIQUE,
+  ce_direccion TEXT,
+  ce_ciudad VARCHAR(100),
+  ce_provincia VARCHAR(100),
+  ce_codigo_postal VARCHAR(10),
+  ce_telefono VARCHAR(20),
+  ce_email VARCHAR(150),
+  ce_activo TINYINT(1) DEFAULT 1,
+  ce_fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  ce_fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 2. DOCENTE
+-- =========================
+DROP TABLE IF EXISTS DOCENTE;
+CREATE TABLE DOCENTE (
+  id_docente INT PRIMARY KEY AUTO_INCREMENT,
+  id_centro INT NOT NULL,
+  docente_nombre VARCHAR(100) NOT NULL,
+  docente_apellidos VARCHAR(200) NOT NULL,
+  docente_email VARCHAR(150) UNIQUE NOT NULL,
+  docente_password_hash VARCHAR(255) NOT NULL,
+  docente_telefono VARCHAR(20),
+  docente_activo TINYINT(1) DEFAULT 1,
+  docente_rol VARCHAR(50) DEFAULT 'docente',
+  docente_fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  docente_fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT chk_docente_rol CHECK (docente_rol IN ('docente','admin_centro','coordinador')),
+  CONSTRAINT fk_docente_centro FOREIGN KEY (id_centro) REFERENCES CENTRO_EDUCATIVO(id_centro)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 3. CURSO_ACADEMICO
+-- =========================
+DROP TABLE IF EXISTS CURSO_ACADEMICO;
+CREATE TABLE CURSO_ACADEMICO (
+  id_curso INT PRIMARY KEY AUTO_INCREMENT,
+  ca_anio_inicio INT NOT NULL,
+  ca_anio_fin INT NOT NULL,
+  ca_codigo VARCHAR(20) UNIQUE NOT NULL,
+  ca_activo TINYINT(1) DEFAULT 0,
+  ca_fecha_inicio DATE,
+  ca_fecha_fin DATE,
+  UNIQUE KEY uq_curso_anios (ca_anio_inicio, ca_anio_fin)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 4. ALUMNO
+-- =========================
+DROP TABLE IF EXISTS ALUMNO;
+CREATE TABLE ALUMNO (
+  id_alumno INT PRIMARY KEY AUTO_INCREMENT,
+  id_centro INT NOT NULL,
+  alumno_nombre VARCHAR(100) NOT NULL,
+  alumno_apellidos VARCHAR(200) NOT NULL,
+  alumno_email_corporativo VARCHAR(150) NOT NULL,
+  alumno_telefono VARCHAR(20),
+  alumno_fecha_nacimiento DATE,
+  alumno_activo TINYINT(1) DEFAULT 1,
+  alumno_verificado TINYINT(1) DEFAULT 1,
+  alumno_es_alumno_real TINYINT(1) DEFAULT 1,
+  alumno_fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  alumno_fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_alumno_centro FOREIGN KEY (id_centro) REFERENCES CENTRO_EDUCATIVO(id_centro),
+  UNIQUE KEY uq_alumno_email_centro (alumno_email_corporativo, id_centro)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 5. FAMILIA_PROFESIONAL
+-- =========================
+DROP TABLE IF EXISTS FAMILIA_PROFESIONAL;
+CREATE TABLE FAMILIA_PROFESIONAL (
+  id_familia INT PRIMARY KEY AUTO_INCREMENT,
+  fp_nombre VARCHAR(200) NOT NULL UNIQUE,
+  fp_codigo VARCHAR(20)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 6. RAMA_CONOCIMIENTO
+-- =========================
+DROP TABLE IF EXISTS RAMA_CONOCIMIENTO;
+CREATE TABLE RAMA_CONOCIMIENTO (
+  id_rama INT PRIMARY KEY AUTO_INCREMENT,
+  rc_nombre VARCHAR(200) NOT NULL UNIQUE,
+  rc_codigo VARCHAR(20)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 7. CICLO_FORMATIVO
+-- =========================
+DROP TABLE IF EXISTS CICLO_FORMATIVO;
+CREATE TABLE CICLO_FORMATIVO (
+  id_ciclo INT PRIMARY KEY AUTO_INCREMENT,
+  cf_nombre VARCHAR(300) NOT NULL,
+  cf_codigo_ciclo VARCHAR(50) UNIQUE,
+  cf_nivel VARCHAR(50) NOT NULL,
+  cf_duracion_horas INT DEFAULT 2000,
+  cf_creditos_ects DECIMAL(6,2),
+  cf_id_familia INT NOT NULL,
+  cf_id_rama INT NOT NULL,
+  cf_competencias_texto_inicial TEXT,
+  cf_prospectiva_descripcion TEXT,
+  cf_fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  cf_fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT chk_cf_nivel CHECK (cf_nivel IN ('Grado Básico','Grado Medio','Grado Superior')),
+  CONSTRAINT fk_ciclo_familia FOREIGN KEY (cf_id_familia) REFERENCES FAMILIA_PROFESIONAL(id_familia),
+  CONSTRAINT fk_ciclo_rama FOREIGN KEY (cf_id_rama) REFERENCES RAMA_CONOCIMIENTO(id_rama)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 8. COMPETENCIA_CPPS
+-- =========================
+DROP TABLE IF EXISTS COMPETENCIA_CPPS;
+CREATE TABLE COMPETENCIA_CPPS (
+  id_competencia INT PRIMARY KEY AUTO_INCREMENT,
+  id_ciclo INT NOT NULL,
+  ccps_letra VARCHAR(5) NOT NULL,
+  ccps_descripcion TEXT NOT NULL,
+  ccps_orden INT,
+  CONSTRAINT fk_ccps_ciclo FOREIGN KEY (id_ciclo) REFERENCES CICLO_FORMATIVO(id_ciclo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 9. CUALIFICACION
+-- =========================
+DROP TABLE IF EXISTS CUALIFICACION;
+CREATE TABLE CUALIFICACION (
+  id_cualificacion INT PRIMARY KEY AUTO_INCREMENT,
+  id_ciclo INT NOT NULL,
+  cualificacion_tipo VARCHAR(20),
+  cualificacion_titulo_cualificacion VARCHAR(300) NOT NULL,
+  cualificacion_codigo VARCHAR(50),
+  cualificacion_titulo_asociado VARCHAR(300),
+  CONSTRAINT chk_cualificacion_tipo CHECK (cualificacion_tipo IN ('completa','incompleta')),
+  CONSTRAINT fk_cualificacion_ciclo FOREIGN KEY (id_ciclo) REFERENCES CICLO_FORMATIVO(id_ciclo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 10. PROSPECTIVA
+-- =========================
+DROP TABLE IF EXISTS PROSPECTIVA;
+CREATE TABLE PROSPECTIVA (
+  id_prospectiva INT PRIMARY KEY AUTO_INCREMENT,
+  id_ciclo INT NOT NULL,
+  prospectiva_descripcion TEXT NOT NULL,
+  prospectiva_orden INT,
+  CONSTRAINT fk_prospectiva_ciclo FOREIGN KEY (id_ciclo) REFERENCES CICLO_FORMATIVO(id_ciclo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 11. OBJETIVO_GENERAL
+-- =========================
+DROP TABLE IF EXISTS OBJETIVO_GENERAL;
+CREATE TABLE OBJETIVO_GENERAL (
+  id_objetivo_general INT PRIMARY KEY AUTO_INCREMENT,
+  id_ciclo INT NOT NULL,
+  og_descripcion TEXT NOT NULL,
+  og_orden INT,
+  CONSTRAINT fk_objetivo_ciclo FOREIGN KEY (id_ciclo) REFERENCES CICLO_FORMATIVO(id_ciclo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 12. MODULO
+-- =========================
+DROP TABLE IF EXISTS MODULO;
+CREATE TABLE MODULO (
+  id_modulo INT PRIMARY KEY AUTO_INCREMENT,
+  id_ciclo INT NOT NULL,
+  modulo_titulo VARCHAR(300) NOT NULL,
+  modulo_descripcion TEXT,
+  modulo_duracion_horas INT NOT NULL,
+  modulo_creditos_ects DECIMAL(5,2),
+  modulo_codigo_identificador VARCHAR(50),
+  modulo_orientaciones_pedagogicas TEXT,
+  modulo_fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  modulo_fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_modulo_ciclo FOREIGN KEY (id_ciclo) REFERENCES CICLO_FORMATIVO(id_ciclo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 13. ALUMNO_MODULO
+-- =========================
+DROP TABLE IF EXISTS ALUMNO_MODULO;
+CREATE TABLE ALUMNO_MODULO (
+  id_alumno_modulo INT PRIMARY KEY AUTO_INCREMENT,
+  id_alumno INT NOT NULL,
+  id_modulo INT NOT NULL,
+  id_curso INT NOT NULL,
+  alumno_modulo_fecha_matricula TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_am_alumno FOREIGN KEY (id_alumno) REFERENCES ALUMNO(id_alumno),
+  CONSTRAINT fk_am_modulo FOREIGN KEY (id_modulo) REFERENCES MODULO(id_modulo),
+  CONSTRAINT fk_am_curso FOREIGN KEY (id_curso) REFERENCES CURSO_ACADEMICO(id_curso),
+  UNIQUE KEY uq_alumno_modulo_curso (id_alumno, id_modulo, id_curso)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 14. RESULTADO_APRENDIZAJE
+-- =========================
+DROP TABLE IF EXISTS RESULTADO_APRENDIZAJE;
+CREATE TABLE RESULTADO_APRENDIZAJE (
+  id_ra INT PRIMARY KEY AUTO_INCREMENT,
+  id_modulo INT NOT NULL,
+  ra_descripcion TEXT NOT NULL,
+  ra_orden INT,
+  CONSTRAINT fk_ra_modulo FOREIGN KEY (id_modulo) REFERENCES MODULO(id_modulo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 15. CRITERIO_EVALUACION
+-- =========================
+DROP TABLE IF EXISTS CRITERIO_EVALUACION;
+CREATE TABLE CRITERIO_EVALUACION (
+  id_ce INT PRIMARY KEY AUTO_INCREMENT,
+  id_ra INT NOT NULL,
+  ce_descripcion TEXT NOT NULL,
+  ce_orden INT,
+  CONSTRAINT fk_ce_ra FOREIGN KEY (id_ra) REFERENCES RESULTADO_APRENDIZAJE(id_ra)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 16. BLOQUE_CONTENIDOS
+-- =========================
+DROP TABLE IF EXISTS BLOQUE_CONTENIDOS;
+CREATE TABLE BLOQUE_CONTENIDOS (
+  id_bloque INT PRIMARY KEY AUTO_INCREMENT,
+  id_modulo INT NOT NULL,
+  contenido_titulo VARCHAR(300) NOT NULL,
+  contenido_orden INT,
+  CONSTRAINT fk_bloque_modulo FOREIGN KEY (id_modulo) REFERENCES MODULO(id_modulo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 17. ELEMENTO_BLOQUE
+-- =========================
+DROP TABLE IF EXISTS ELEMENTO_BLOQUE;
+CREATE TABLE ELEMENTO_BLOQUE (
+  id_elemento INT PRIMARY KEY AUTO_INCREMENT,
+  id_bloque INT NOT NULL,
+  elemento_contenidos_descripcion TEXT NOT NULL,
+  elemento_contenidos_orden INT,
+  CONSTRAINT fk_elemento_bloque FOREIGN KEY (id_bloque) REFERENCES BLOQUE_CONTENIDOS(id_bloque)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 18. MODULO_DOCENTE
+-- =========================
+DROP TABLE IF EXISTS MODULO_DOCENTE;
+CREATE TABLE MODULO_DOCENTE (
+  id_modulo_docente INT PRIMARY KEY AUTO_INCREMENT,
+  id_docente INT NOT NULL,
+  id_modulo INT NOT NULL,
+  id_curso INT NOT NULL,
+  modulo_docente_fecha_asignacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_md_docente FOREIGN KEY (id_docente) REFERENCES DOCENTE(id_docente),
+  CONSTRAINT fk_md_modulo FOREIGN KEY (id_modulo) REFERENCES MODULO(id_modulo),
+  CONSTRAINT fk_md_curso FOREIGN KEY (id_curso) REFERENCES CURSO_ACADEMICO(id_curso),
+  UNIQUE KEY uq_docente_modulo_curso (id_docente, id_modulo, id_curso)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 19. GRUPO
+-- =========================
+DROP TABLE IF EXISTS GRUPO;
+CREATE TABLE GRUPO (
+  id_grupo INT PRIMARY KEY AUTO_INCREMENT,
+  id_modulo_docente INT NOT NULL,
+  id_curso INT NOT NULL,
+  grupo_nombre VARCHAR(200) NOT NULL,
+  grupo_descripcion TEXT,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_grupo_curso FOREIGN KEY (id_curso) REFERENCES CURSO_ACADEMICO(id_curso),
+  CONSTRAINT fk_grupo_moddoc FOREIGN KEY (id_modulo_docente) REFERENCES MODULO_DOCENTE(id_modulo_docente)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 20. GRUPO_ALUMNO
+-- =========================
+DROP TABLE IF EXISTS GRUPO_ALUMNO;
+CREATE TABLE GRUPO_ALUMNO (
+  id_grupo_alumno INT PRIMARY KEY AUTO_INCREMENT,
+  id_grupo INT NOT NULL,
+  id_alumno INT NOT NULL,
+  grupo_alumno_fecha_incorporacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ga_grupo FOREIGN KEY (id_grupo) REFERENCES GRUPO(id_grupo),
+  CONSTRAINT fk_ga_alumno FOREIGN KEY (id_alumno) REFERENCES ALUMNO(id_alumno),
+  UNIQUE KEY uq_grupo_alumno (id_grupo, id_alumno)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 21. SITUACION_APRENDIZAJE
+-- =========================
+DROP TABLE IF EXISTS SITUACION_APRENDIZAJE;
+CREATE TABLE SITUACION_APRENDIZAJE (
+  id_sda INT PRIMARY KEY AUTO_INCREMENT,
+  id_modulo INT NOT NULL,
+  sda_numero INT,
+  sda_titulo VARCHAR(300) NOT NULL,
+  sda_descripcion TEXT,
+  sda_objetivo TEXT,
+  sda_descripcion_actividad TEXT,
+  sda_contexto_justificacion TEXT,
+  sda_centro_interes TEXT,
+  sda_reto_desafio VARCHAR(500),
+  sda_producto_final VARCHAR(300),
+  sda_numero_sesiones INT,
+  sda_temporalizacion VARCHAR(50),
+  sda_ods_retos_xxi TEXT,
+  sda_activacion_conocimientos_previos TEXT,
+  sda_instrumento_evaluacion_recomendado TEXT,
+  sda_fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  sda_fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT chk_sda_temporalizacion CHECK (sda_temporalizacion IN ('1º trimestre','2º trimestre','3º trimestre')),
+  CONSTRAINT fk_sda_modulo FOREIGN KEY (id_modulo) REFERENCES MODULO(id_modulo),
+  UNIQUE KEY uq_sda_modulo_numero (id_modulo, sda_numero)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 22. SDA_RA_CE
+-- =========================
+DROP TABLE IF EXISTS SDA_RA_CE;
+CREATE TABLE SDA_RA_CE (
+  id_sda_ra_ce INT PRIMARY KEY AUTO_INCREMENT,
+  id_sda INT NOT NULL,
+  id_ce INT NOT NULL,
+  CONSTRAINT fk_sdarace_sda FOREIGN KEY (id_sda) REFERENCES SITUACION_APRENDIZAJE(id_sda),
+  CONSTRAINT fk_sdarace_ce FOREIGN KEY (id_ce) REFERENCES CRITERIO_EVALUACION(id_ce)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 23. SDA_CONTENIDO
+-- =========================
+DROP TABLE IF EXISTS SDA_CONTENIDO;
+CREATE TABLE SDA_CONTENIDO (
+  id_sda_contenido INT PRIMARY KEY AUTO_INCREMENT,
+  id_sda INT NOT NULL,
+  id_bloque INT NOT NULL,
+  id_elemento INT NOT NULL,
+  CONSTRAINT fk_sdacont_sda FOREIGN KEY (id_sda) REFERENCES SITUACION_APRENDIZAJE(id_sda),
+  CONSTRAINT fk_sdacont_bloque FOREIGN KEY (id_bloque) REFERENCES BLOQUE_CONTENIDOS(id_bloque),
+  CONSTRAINT fk_sdacont_elemento FOREIGN KEY (id_elemento) REFERENCES ELEMENTO_BLOQUE(id_elemento)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 24. SDA_COMPETENCIA
+-- =========================
+DROP TABLE IF EXISTS SDA_COMPETENCIA;
+CREATE TABLE SDA_COMPETENCIA (
+  id_sda_competencia INT PRIMARY KEY AUTO_INCREMENT,
+  id_sda INT NOT NULL,
+  id_competencia INT NOT NULL,
+  CONSTRAINT fk_sdacomp_sda FOREIGN KEY (id_sda) REFERENCES SITUACION_APRENDIZAJE(id_sda),
+  CONSTRAINT fk_sdacomp_comp FOREIGN KEY (id_competencia) REFERENCES COMPETENCIA_CPPS(id_competencia)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 25. SDA_OBJETIVO
+-- =========================
+DROP TABLE IF EXISTS SDA_OBJETIVO;
+CREATE TABLE SDA_OBJETIVO (
+  id_sda_objetivo INT PRIMARY KEY AUTO_INCREMENT,
+  id_sda INT NOT NULL,
+  id_objetivo_general INT NOT NULL,
+  CONSTRAINT fk_sdaobj_sda FOREIGN KEY (id_sda) REFERENCES SITUACION_APRENDIZAJE(id_sda),
+  CONSTRAINT fk_sdaobj_og FOREIGN KEY (id_objetivo_general) REFERENCES OBJETIVO_GENERAL(id_objetivo_general)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 26. SESION
+-- =========================
+DROP TABLE IF EXISTS SESION;
+CREATE TABLE SESION (
+  id_sesion INT PRIMARY KEY AUTO_INCREMENT,
+  id_sda INT NOT NULL,
+  sesion_numero_sesion INT NOT NULL,
+  sesion_titulo VARCHAR(300),
+  sesion_descripcion TEXT,
+  sesion_pasos_seguir TEXT,
+  sesion_vinculacion_curriculum TEXT,
+  sesion_sugerencia_gpt TEXT,
+  sesion_fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_sesion_sda FOREIGN KEY (id_sda) REFERENCES SITUACION_APRENDIZAJE(id_sda)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 27. CLASE_HORARIO
+-- =========================
+DROP TABLE IF EXISTS CLASE_HORARIO;
+CREATE TABLE CLASE_HORARIO (
+  id_clase_horario INT PRIMARY KEY AUTO_INCREMENT,
+  id_docente INT NOT NULL,
+  id_grupo INT,
+  id_centro INT NOT NULL,
+  horario_tipo VARCHAR(50) NOT NULL,
+  horario_titulo VARCHAR(300) NOT NULL,
+  horario_dia_semana INT NOT NULL,
+  horario_hora_inicio TIME NOT NULL,
+  horario_hora_fin TIME NOT NULL,
+  horario_aula VARCHAR(100),
+  horario_observaciones TEXT,
+  horario_color_hex VARCHAR(7),
+  horario_fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT chk_horario_tipo CHECK (horario_tipo IN ('Clase','Descanso','Recreo','Viaje','Otro')),
+  CONSTRAINT chk_horario_dia CHECK (horario_dia_semana BETWEEN 1 AND 7),
+  CONSTRAINT fk_horario_docente FOREIGN KEY (id_docente) REFERENCES DOCENTE(id_docente),
+  CONSTRAINT fk_horario_grupo FOREIGN KEY (id_grupo) REFERENCES GRUPO(id_grupo),
+  CONSTRAINT fk_horario_centro FOREIGN KEY (id_centro) REFERENCES CENTRO_EDUCATIVO(id_centro)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 28. DIARIO_CLASE
+-- =========================
+DROP TABLE IF EXISTS DIARIO_CLASE;
+CREATE TABLE DIARIO_CLASE (
+  id_diario INT PRIMARY KEY AUTO_INCREMENT,
+  id_clase_horario INT NOT NULL,
+  id_sesion INT,
+  diario_fecha DATE NOT NULL,
+  diario_descripcion TEXT,
+  diario_observaciones TEXT,
+  diario_fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_diario_horario FOREIGN KEY (id_clase_horario) REFERENCES CLASE_HORARIO(id_clase_horario),
+  CONSTRAINT fk_diario_sesion FOREIGN KEY (id_sesion) REFERENCES SESION(id_sesion)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 29. CATEGORIA_SOFTSKILLS
+-- =========================
+DROP TABLE IF EXISTS CATEGORIA_SOFTSKILLS;
+CREATE TABLE CATEGORIA_SOFTSKILLS (
+  id_categoria INT PRIMARY KEY AUTO_INCREMENT,
+  sk_cat_nombre VARCHAR(200) NOT NULL UNIQUE,
+  sk_cat_descripcion TEXT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Seed categorías (columnas correctas)
+INSERT INTO CATEGORIA_SOFTSKILLS (sk_cat_nombre, sk_cat_descripcion) VALUES
+('Responsabilidad y compromiso', 'Evaluación del compromiso y actitud del alumno hacia el aprendizaje'),
+('Gestión del tiempo y organización', 'Capacidad para gestionar el tiempo y organizarse eficazmente'),
+('Comunicación', 'Habilidades de comunicación oral, escrita y digital'),
+('Trabajo en equipo y liderazgo', 'Capacidad para trabajar en equipo y asumir roles de liderazgo'),
+('Iniciativa y proactividad', 'Capacidad de anticipación, toma de decisiones y mejora continua'),
+('Flexibilidad/Capacidad de adaptación', 'Adaptabilidad ante cambios y situaciones de estrés');
+
+-- =========================
+-- 30. SOFTSKILLS_ITEMS
+-- =========================
+DROP TABLE IF EXISTS SOFTSKILLS_ITEMS;
+CREATE TABLE SOFTSKILLS_ITEMS (
+  id_softskills_items INT PRIMARY KEY AUTO_INCREMENT,
+  id_categoria INT NOT NULL,
+  sk_item_titulo VARCHAR(300) NOT NULL,
+  sk_item_descripcion TEXT NOT NULL,
+  CONSTRAINT fk_sk_item_cat FOREIGN KEY (id_categoria) REFERENCES CATEGORIA_SOFTSKILLS(id_categoria)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Seed items (columnas correctas)
+INSERT INTO SOFTSKILLS_ITEMS (id_categoria, sk_item_titulo, sk_item_descripcion) VALUES
+-- Responsabilidad y compromiso (1)
+(1, 'Atención y participación', 'Estar atento en las explicaciones, con interés al aprendizaje y es participativo'),
+(1, 'Interés en el trabajo', 'Demuestra interés en lo que se está trabajando (postura, mirada, presentación de las actividades, etc)'),
+(1, 'Gestión de discrepancias', 'Ante una discrepancia con los compañeros de clase, sabe defender sus intereses sin gritar, escuchando lo que dicen los compañeros, y asume las correcciones del docente como una oportunidad de aprendizaje'),
+(1, 'Control de impulsividad', 'Controla la impulsividad y evita comentarios inapropiados, dentro y fuera del aula'),
+
+-- Gestión del tiempo y organización (2)
+(2, 'Gestión eficaz del tiempo', 'Gestiona el tiempo eficazmente en el aula'),
+(2, 'Uso de herramientas de gestión', 'Utiliza herramientas y técnicas de gestión del tiempo, como agendas o listas de tareas'),
+(2, 'Priorización de tareas', 'Prioriza las tareas y actividades en función de la importancia y urgencia'),
+(2, 'Organización y planificación', 'Contribuye a la organización y planificación de las actividades del equipo asegurándose que se cumplan los plazos y se alcancen los objetivos establecidos'),
+
+-- Comunicación (3)
+(3, 'Uso profesional del correo', 'Dispone de un correo electrónico corporativo y permanece atento al mismo, con firma, logotipo y fotografía. Haciendo un uso profesional'),
+(3, 'Respeto de turnos de palabra', 'Respeta y solicita los turnos de palabra en cualquier conversación de manera asertiva'),
+(3, 'Comunicación efectiva', 'Demuestra una actitud de escucha y se comunica de forma clara y eficaz, siendo respetuoso con sus compañeros'),
+(3, 'Dominio de la comunicación', 'Domina la comunicación oral, escrita u oratoria'),
+
+-- Trabajo en equipo y liderazgo (4)
+(4, 'Participación proactiva', 'Participa de manera proactiva en las actividades de equipo, asumiendo responsabilidades y cumpliendo con las tareas asignadas. Comprometido con los objetivos de equipo y trabaja para alcanzarlos'),
+(4, 'Liderazgo y colaboración', 'Está dispuesto a asumir roles de liderazgo cuando es necesario y a colaborar con otros líderes dentro del equipo'),
+(4, 'Respeto y consideración', 'Consideración y respeto hacia otros compañeros del equipo, reconociendo sus habilidades, experiencias y perspectivas. Incluyendo diferencias culturales o de género'),
+(4, 'Gestión de conflictos', 'Sabe gestionar conflictos y desacuerdos de una manera constructiva'),
+
+-- Iniciativa y proactividad (5)
+(5, 'Resolución de problemas', 'Muestra anticipación a posibles problemas resolviéndolos de manera eficiente'),
+(5, 'Toma de decisiones autónoma', 'Toma decisiones de manera autónoma y efectiva, mostrando un juicio y una capacidad excepcional para enfrentar desafíos complejos sin necesidad de una orientación adicional'),
+(5, 'Gestión de responsabilidades', 'Muestra habilidad para organizar y gestionar el tiempo de manera eficiente, capacidad para equilibrar múltiples responsabilidades de manera efectiva y cumplir con los plazos de entrega'),
+(5, 'Autoevaluación y mejora continua', 'Muestra habilidad para autoevaluarse e identificar áreas de mejora personal, siendo proactivo y constante para crear oportunidades de crecer, desarrollarse y alcanzar su máximo potencial'),
+
+-- Flexibilidad/Capacidad de adaptación (6)
+(6, 'Actitud ante cambios', 'Se enfrenta a cambios con una actitud abierta y positiva'),
+(6, 'Ajuste de planes', 'Es capaz de ajustar planes, prioridades y enfoque en respuesta a nuevas circunstancias o información'),
+(6, 'Creatividad', 'Es capaz de encontrar soluciones innovadoras y pensar de manera original en situaciones cambiantes o desafiantes'),
+(6, 'Gestión del estrés', 'Capacidad para mantener la calma y la eficacia en situaciones de alta presión o estrés y es capaz de manejarlo de manera adecuada');
+
+-- =========================
+-- 31. SESION_SOFTSKILLS
+-- =========================
+DROP TABLE IF EXISTS SESION_SOFTSKILLS;
+CREATE TABLE SESION_SOFTSKILLS (
+  id_sesion_softskills INT PRIMARY KEY AUTO_INCREMENT,
+  id_sesion INT NOT NULL,
+  id_softskills_items INT NOT NULL,
+  CONSTRAINT fk_ss_sesion FOREIGN KEY (id_sesion) REFERENCES SESION(id_sesion),
+  CONSTRAINT fk_ss_item FOREIGN KEY (id_softskills_items) REFERENCES SOFTSKILLS_ITEMS(id_softskills_items)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 32. CONFIGURACION_USUARIO
+-- =========================
+DROP TABLE IF EXISTS CONFIGURACION_USUARIO;
+CREATE TABLE CONFIGURACION_USUARIO (
+  id_configuracion INT PRIMARY KEY AUTO_INCREMENT,
+  id_docente INT NOT NULL UNIQUE,
+  config_tema VARCHAR(20) DEFAULT 'light',
+  config_idioma VARCHAR(10) DEFAULT 'es',
+  config_notificaciones TINYINT(1) DEFAULT 1,
+  config_fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT chk_config_tema CHECK (config_tema IN ('light','dark')),
+  CONSTRAINT fk_conf_docente FOREIGN KEY (id_docente) REFERENCES DOCENTE(id_docente)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 33. METODOLOGIA
+-- =========================
+DROP TABLE IF EXISTS METODOLOGIA;
+CREATE TABLE METODOLOGIA (
+  id_metodologia INT PRIMARY KEY AUTO_INCREMENT,
+  metodologia_titulo VARCHAR(200) NOT NULL,
+  metodologia_descripcion TEXT NOT NULL,
+  metodologia_sugerencias_implementacion TEXT,
+  metodologia_consejos TEXT,
+  metodologia_categoria VARCHAR(100),
+  metodologia_activa TINYINT(1) DEFAULT 1,
+  metodologia_fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Seed metodologías (columnas correctas)
+INSERT INTO METODOLOGIA (metodologia_titulo, metodologia_descripcion, metodologia_sugerencias_implementacion, metodologia_consejos, metodologia_categoria) VALUES
+('Aprendizaje Basado en Proyectos (ABP)',
+ 'Los estudiantes adquieren conocimientos y competencias trabajando durante un período prolongado en la investigación y respuesta a una pregunta, problema o desafío auténtico y complejo.',
+ 'Definir un proyecto real que conecte con los intereses del alumnado. Establecer hitos claros. Utilizar herramientas de gestión de proyectos como Trello o Notion. Fomentar la autonomía pero proporcionar scaffolding cuando sea necesario.',
+ 'Asegúrate de que el proyecto tenga un producto final tangible. Integra evaluación formativa continua. Permite que los estudiantes tomen decisiones sobre el proceso. Conecta con profesionales del sector si es posible.',
+ 'Activo'),
+
+('Aprendizaje Basado en Problemas (PBL)',
+ 'Metodología centrada en el aprendizaje mediante la resolución de problemas complejos y reales, donde los estudiantes trabajan en grupos pequeños para encontrar soluciones.',
+ 'Presentar un problema mal estructurado que admita múltiples soluciones. Dividir en grupos de 4-6 estudiantes. El docente actúa como facilitador. Usar el ciclo: análisis del problema, identificar necesidades de aprendizaje, investigación, proponer soluciones.',
+ 'El problema debe ser desafiante pero alcanzable. Fomenta que los alumnos identifiquen qué necesitan aprender. Utiliza casos reales de empresas o situaciones profesionales. Documenta el proceso, no solo la solución.',
+ 'Activo'),
+
+('Flipped Classroom (Aula Invertida)',
+ 'Los estudiantes estudian los contenidos teóricos en casa mediante videos o lecturas, y utilizan el tiempo de clase para actividades prácticas, resolución de dudas y trabajo colaborativo.',
+ 'Crear o seleccionar videos de 5-15 minutos con los contenidos clave. Utilizar plataformas como Edpuzzle para insertar preguntas. En clase, dedicar tiempo a aplicación práctica, proyectos, debates. Comprobar que han visto el material previo.',
+ 'No sobrecargues con material previo. Establece expectativas claras. Proporciona guías de visualización. Utiliza cuestionarios rápidos al inicio de clase para verificar. Aprovecha el tiempo presencial para lo que realmente necesita interacción.',
+ 'Activo'),
+
+('Aprendizaje Cooperativo',
+ 'Metodología que organiza las actividades del aula en experiencias sociales y académicas donde los estudiantes trabajan en grupos para alcanzar objetivos comunes.',
+ 'Formar grupos heterogéneos de 3-5 personas. Asignar roles rotativos (coordinador, secretario, portavoz, controlador del tiempo). Establecer interdependencia positiva: el éxito individual depende del grupal. Usar técnicas como Jigsaw, Think-Pair-Share.',
+ 'Define claramente los roles y responsabilidades. Evalúa tanto el proceso como el resultado. Enseña habilidades sociales explícitamente. Rota los grupos periódicamente. Incluye autoevaluación y coevaluación grupal.',
+ 'Activo'),
+
+('Gamificación',
+ 'Aplicación de mecánicas de juego en contextos educativos para aumentar la motivación y el engagement del alumnado.',
+ 'Diseñar un sistema de puntos, niveles y recompensas. Crear narrativa inmersiva. Usar plataformas como Classcraft, Kahoot, Quizizz. Establecer desafíos progresivos. Incluir elementos de competición y colaboración. Feedback inmediato.',
+ 'No confundir gamificación con juegos educativos. Balancea competición individual y colaboración. Los puntos deben tener sentido pedagógico. Permite múltiples caminos para el éxito. Celebra logros públicamente.',
+ 'Activo'),
+
+('Aprendizaje Basado en Retos',
+ 'Los estudiantes trabajan con problemas del mundo real sin una solución aparente, desarrollando soluciones innovadoras que pueden implementarse.',
+ 'Identificar un reto real de la comunidad o sector profesional. Conectar con empresas o instituciones. Fase de investigación, ideación, prototipado y presentación. Usar metodologías de design thinking. Fomentar creatividad e innovación.',
+ 'El reto debe ser auténtico y tener impacto real. Invita a expertos externos. Permite fallar y aprender del error. Documenta todo el proceso creativo. Presenta las soluciones a stakeholders reales.',
+ 'Activo'),
+
+('Estudio de Casos',
+ 'Análisis profundo de situaciones reales o simuladas del ámbito profesional para desarrollar habilidades de análisis, toma de decisiones y resolución de problemas.',
+ 'Seleccionar casos relevantes del sector. Proporcionar información suficiente pero no excesiva. Guiar con preguntas clave. Trabajo individual seguido de discusión grupal. Contrastar diferentes soluciones. Conectar con teoría.',
+ 'Elige casos actuales y contextualizados. Varía la complejidad progresivamente. No des la solución "correcta", enfócate en el razonamiento. Invita a profesionales a comentar casos. Archiva buenos casos para reutilizar.',
+ 'Activo'),
+
+('Aprendizaje-Servicio',
+ 'Metodología que combina procesos de aprendizaje y servicio a la comunidad, donde los estudiantes aprenden mientras trabajan en necesidades reales del entorno.',
+ 'Identificar una necesidad social o comunitaria. Vincular con objetivos curriculares. Establecer alianzas con ONGs o instituciones. Planificar, ejecutar y evaluar el servicio. Reflexionar sobre la experiencia y el aprendizaje.',
+ 'Asegura reciprocidad: la comunidad se beneficia y los alumnos aprenden. Integra reflexión crítica constante. Documenta el impacto social. Celebra los logros con la comunidad. Fomenta el compromiso cívico.',
+ 'Activo'),
+
+('Design Thinking',
+ 'Metodología de innovación centrada en las personas que utiliza herramientas de diseño para resolver problemas complejos de forma creativa.',
+ 'Seguir las 5 fases: Empatizar, Definir, Idear, Prototipar, Testear. Usar post-its, mapas de empatía, prototipos rápidos.',
+ 'Enfatiza la empatía con el usuario. Promueve ideación divergente antes de converger. Prototipos rápidos y baratos. Itera con feedback real.',
+ 'Activo'),
+
+('Clase Magistral',
+ 'Exposición oral del docente sobre un tema específico, transmitiendo conocimientos de forma estructurada y sistemática.',
+ 'Preparar presentación clara con estructura lógica. Usar apoyos visuales. Intercalar preguntas. Limitar tramos a 15-20 minutos. Alternar con interacción.',
+ 'Varía tono y ritmo. Usa ejemplos concretos. Conecta con previos. Proporciona esquemas. Combínala con otros métodos.',
+ 'Pasivo'),
+
+('Trabajo Individual',
+ 'Los estudiantes realizan tareas de forma autónoma, desarrollando responsabilidad personal y habilidades de autorregulación.',
+ 'Objetivos claros y criterios. Recursos suficientes. Plazos razonables. Tutorías. Reflexión metacognitiva.',
+ 'Ajusta dificultad. Feedback individual. Autonomía en tema/enfoque. Estrategias de autorregulación.',
+ 'Individual'),
+
+('Trabajo por Parejas',
+ 'Dos estudiantes trabajan juntos en una tarea, desarrollando habilidades de comunicación y colaboración.',
+ 'Parejas equilibradas o elección guiada. Roles complementarios. Producto compartido. Think-Pair-Share. Rotación periódica.',
+ 'Asegura participación equitativa. Facilita peer-tutoring. Menos conflictos que grupos grandes.',
+ 'Colaborativo'),
+
+('Debate',
+ 'Discusión formal sobre un tema con posturas contrapuestas y argumentos fundamentados.',
+ 'Asignar posiciones. Fuentes fiables. Reglas y tiempos. Moderador. Réplicas. Cierre reflexivo.',
+ 'Tema polémico pero respetuoso. Evidencias. Valora calidad argumental. Rota posiciones.',
+ 'Activo'),
+
+('Simulaciones y Role-Playing',
+ 'Representación de situaciones profesionales o sociales, asumiendo roles específicos.',
+ 'Escenario realista. Roles definidos. Briefing. Observación. Debriefing analítico.',
+ 'Errores sin consecuencias. Grabación para análisis. Rotación de roles.',
+ 'Activo'),
+
+('Aprendizaje Basado en Investigación',
+ 'Aprendizaje mediante proceso de investigación científica.',
+ 'Pregunta de investigación. Revisión. Diseño. Datos. Conclusiones. Comunicación.',
+ 'Busca fuentes fiables. Supervisa proceso. Permite réplicas. Publica resultados.',
+ 'Activo');
+
+-- =========================
+-- 34. SDA_METODOLOGIA
+-- =========================
+DROP TABLE IF EXISTS SDA_METODOLOGIA;
+CREATE TABLE SDA_METODOLOGIA (
+  id_sda_metodologia INT PRIMARY KEY AUTO_INCREMENT,
+  id_sda INT NOT NULL,
+  id_metodologia INT NOT NULL,
+  sda_metodologia_notas_personalizacion TEXT,
+  sda_metodologia_recursos_especificos TEXT,
+  sda_metodologia_tic_utilizadas TEXT,
+  sda_metodologia_trabajo_individual TINYINT(1) DEFAULT 0,
+  sda_metodologia_trabajo_parejas TINYINT(1) DEFAULT 0,
+  sda_metodologia_trabajo_grupo_medio TINYINT(1) DEFAULT 0,
+  sda_metodologia_trabajo_grupo_grande TINYINT(1) DEFAULT 0,
+  CONSTRAINT fk_sda_met_sda FOREIGN KEY (id_sda) REFERENCES SITUACION_APRENDIZAJE(id_sda),
+  CONSTRAINT fk_sda_met_met FOREIGN KEY (id_metodologia) REFERENCES METODOLOGIA(id_metodologia)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+SET FOREIGN_KEY_CHECKS = 1;

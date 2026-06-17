@@ -1,0 +1,172 @@
+{
+  "create_cycle_example": {
+    "description": "JSON example for creating a new Professional Cycle",
+    "request_body": {
+      "cf_nombre": "Desarrollo de Aplicaciones Multiplataforma",
+      "cf_codigo_ciclo": "DAM",
+      "cf_nivel": "Grado Superior",
+      "cf_duracion_horas": 2000,
+      "cf_creditos_ects": 120.0,
+      "cf_id_familia": 1,
+      "cf_id_rama": 1,
+      "cf_competencias_texto_inicial": "Las competencias profesionales, personales y sociales de este título son las que se relacionan a continuación:",
+      "cf_prospectiva_descripcion": "El sector de las tecnologías de la información y la comunicación presenta un crecimiento sostenido con alta demanda de profesionales especializados en desarrollo multiplataforma.",
+      "competencias_cpps": [
+        {
+          "ccps_letra": "a",
+          "ccps_descripcion": "Configurar y explotar sistemas informáticos, adaptando la configuración lógica del sistema según las necesidades de uso y los criterios establecidos.",
+          "ccps_orden": 1
+        },
+        {
+          "ccps_letra": "b",
+          "ccps_descripcion": "Aplicar técnicas y procedimientos relacionados con la seguridad en sistemas, servicios y aplicaciones, cumpliendo el plan de seguridad.",
+          "ccps_orden": 2
+        },
+        {
+          "ccps_letra": "c",
+          "ccps_descripcion": "Gestionar bases de datos, interpretando su diseño lógico y verificando integridad, consistencia, seguridad y accesibilidad de los datos.",
+          "ccps_orden": 3
+        }
+      ],
+      "cualificaciones": [
+        {
+          "cualificacion_tipo": "completa",
+          "cualificacion_titulo_cualificacion": "Programación en lenguajes estructurados de aplicaciones de gestión",
+          "cualificacion_codigo": "IFC155_3",
+          "cualificacion_titulo_asociado": "Técnico Superior en Desarrollo de Aplicaciones Multiplataforma"
+        },
+        {
+          "cualificacion_tipo": "incompleta",
+          "cualificacion_titulo_cualificacion": "Administración de bases de datos",
+          "cualificacion_codigo": "IFC079_3"
+        }
+      ],
+      "prospectivas": [
+        {
+          "prospectiva_descripcion": "El mercado laboral para desarrolladores multiplataforma muestra una tendencia al alza con oportunidades en startups, empresas tecnológicas y transformación digital.",
+          "prospectiva_orden": 1
+        }
+      ],
+      "objetivos_generales": [
+        {
+          "og_descripcion": "Configurar y explotar sistemas informáticos, adaptando la configuración lógica del sistema según las necesidades de uso y los criterios establecidos.",
+          "og_orden": 1
+        },
+        {
+          "og_descripcion": "Aplicar técnicas y procedimientos relacionados con la seguridad en sistemas, servicios y aplicaciones, cumpliendo el plan de seguridad.",
+          "og_orden": 2
+        },
+        {
+          "og_descripcion": "Gestionar servidores de aplicaciones adaptando su configuración en cada caso para permitir el despliegue de aplicaciones web.",
+          "og_orden": 3
+        }
+      ]
+    }
+  },
+
+  "update_cycle_example": {
+    "description": "JSON example for updating an existing Professional Cycle",
+    "request_body": {
+      "id_ciclo": "123",
+      "cf_nombre": "Desarrollo de Aplicaciones Multiplataforma (Actualizado)",
+      "cf_codigo_ciclo": "DAM-2024",
+      "cf_nivel": "Grado Superior",
+      "cf_duracion_horas": 2100,
+      "cf_creditos_ects": 125.0,
+      "cf_id_familia": 1,
+      "cf_id_rama": 1,
+      "cf_competencias_texto_inicial": "Las competencias profesionales, personales y sociales de este título son las que se relacionan a continuación (versión actualizada):",
+      "cf_prospectiva_descripcion": "El sector de las TIC continúa en expansión con especial énfasis en aplicaciones móviles, cloud computing e inteligencia artificial.",
+      "competencias_cpps": [
+        {
+          "id_competencia": 1,
+          "ccps_letra": "a",
+          "ccps_descripcion": "Configurar y explotar sistemas informáticos, adaptando la configuración lógica del sistema según las necesidades de uso y los criterios establecidos.",
+          "ccps_orden": 1
+        },
+        {
+          "id_competencia": 2,
+          "ccps_letra": "b",
+          "ccps_descripcion": "Aplicar técnicas y procedimientos relacionados con la seguridad en sistemas, servicios y aplicaciones, cumpliendo el plan de seguridad.",
+          "ccps_orden": 2
+        },
+        {
+          "ccps_letra": "d",
+          "ccps_descripcion": "Desarrollar aplicaciones multiplataforma utilizando tecnologías emergentes y metodologías ágiles.",
+          "ccps_orden": 4
+        }
+      ],
+      "cualificaciones": [
+        {
+          "id_cualificacion": 1,
+          "cualificacion_tipo": "completa",
+          "cualificacion_titulo_cualificacion": "Programación en lenguajes estructurados de aplicaciones de gestión",
+          "cualificacion_codigo": "IFC155_3",
+          "cualificacion_titulo_asociado": "Técnico Superior en Desarrollo de Aplicaciones Multiplataforma"
+        },
+        {
+          "cualificacion_tipo": "completa",
+          "cualificacion_titulo_cualificacion": "Desarrollo de aplicaciones con tecnologías web",
+          "cualificacion_codigo": "IFC154_3",
+          "cualificacion_titulo_asociado": "Técnico Superior en Desarrollo de Aplicaciones Web"
+        }
+      ],
+      "prospectivas": [
+        {
+          "id_prospectiva": 1,
+          "prospectiva_descripcion": "El mercado laboral para desarrolladores multiplataforma muestra una tendencia al alza con oportunidades en startups, empresas tecnológicas y transformación digital.",
+          "prospectiva_orden": 1
+        },
+        {
+          "prospectiva_descripcion": "Nuevas oportunidades emergen en el desarrollo de aplicaciones para IoT, realidad aumentada y blockchain.",
+          "prospectiva_orden": 2
+        }
+      ],
+      "objetivos_generales": [
+        {
+          "id_objetivo_general": 1,
+          "og_descripcion": "Configurar y explotar sistemas informáticos, adaptando la configuración lógica del sistema según las necesidades de uso y los criterios establecidos.",
+          "og_orden": 1
+        },
+        {
+          "id_objetivo_general": 2,
+          "og_descripcion": "Aplicar técnicas y procedimientos relacionados con la seguridad en sistemas, servicios y aplicaciones, cumpliendo el plan de seguridad.",
+          "og_orden": 2
+        },
+        {
+          "og_descripcion": "Implementar soluciones de integración continua y despliegue automatizado para aplicaciones multiplataforma.",
+          "og_orden": 4
+        }
+      ]
+    }
+  },
+
+  "professional_families": [
+    {"id_familia": 1, "fp_nombre": "Informática y Comunicaciones", "fp_codigo": "IFC"},
+    {"id_familia": 2, "fp_nombre": "Administración y Gestión", "fp_codigo": "ADG"},
+    {"id_familia": 3, "fp_nombre": "Comercio y Marketing", "fp_codigo": "COM"}
+  ],
+
+  "knowledge_branches": [
+    {"id_rama": 1, "rc_nombre": "Ciencia. Ingeniería y Arquitectura", "rc_codigo": "CIA"},
+    {"id_rama": 2, "rc_nombre": "Artes y Humanidades", "rc_codigo": "AH"},
+    {"id_rama": 3, "rc_nombre": "Ciencias Sociales y Jurídicas", "rc_codigo": "CSJ"}
+  ],
+
+  "cycle_levels": [
+    {"name": "gradoBasico", "displayName": "Grado Básico"},
+    {"name": "gradoMedio", "displayName": "Grado Medio"},
+    {"name": "gradoSuperior", "displayName": "Grado Superior"}
+  ],
+
+  "link_cycle_to_module_example": {
+    "description": "JSON example for linking a cycle to a module/course",
+    "request_body": {
+      "id_modulo": 123,
+      "id_ciclo": 456,
+      "fecha_vinculacion": "2024-01-15T10:30:00Z",
+      "estado": "activo",
+      "observaciones": "Vinculación del ciclo DAM con el módulo de programación"
+    }
+  }
+}
