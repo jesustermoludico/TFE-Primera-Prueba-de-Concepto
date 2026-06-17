@@ -3,6 +3,8 @@
 > **v1.0.0** — Primera versión entregada como parte del Trabajo de Fin de Estudios (TFE) de UNIR.  
 > Esta versión corresponde a la prueba de concepto y primera base funcional presentada en el TFE. No representa necesariamente la versión final o más reciente del proyecto en evolución.
 
+**Proyecto desarrollado y evaluado en el Workshop de revisión del Anexo A**
+
 ---
 
 ## Autor
